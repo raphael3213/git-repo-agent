@@ -1,0 +1,21 @@
+# --- secrets ---
+.env
+
+# --- python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# --- uv / venv ---
+.venv/
+
+# --- IDE ---
+.idea/
+.vscode/
+
+# --- project artifacts (per-feature; uncomment as added) ---
+# vector store (F1)
+.vector_store/
+# .checkpoints.sqlite  # durable checkpointer (F13)
