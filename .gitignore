@@ -19,3 +19,6 @@ __pycache__/
 # vector store (F1)
 .vector_store/
 # .checkpoints.sqlite  # durable checkpointer (F13)
+
+# LangGraph Studio local dev server state
+.langgraph_api/
