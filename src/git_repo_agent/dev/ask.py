@@ -22,7 +22,7 @@ from git_repo_agent.services.indexer import index_repo
 
 def main(repo_path: str, question: str | None = None) -> None:
     repo = index_repo(repo_path, "code")  # no-op if already indexed
-    agent = build_agent(repo, checkpointer=InMemorySaver())
+    agent = build_agent(repo, repo_path, checkpointer=InMemorySaver())
     thread_id = _new_thread_id()
 
     if question is not None:

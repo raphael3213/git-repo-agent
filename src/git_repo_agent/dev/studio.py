@@ -14,4 +14,4 @@ from git_repo_agent.services.indexer import index_repo
 
 REPO_PATH = os.environ.get("REPO_PATH", "src/git_repo_agent")
 
-graph = build_agent(index_repo(REPO_PATH, "code"))
+graph = build_agent(index_repo(REPO_PATH, "code"), REPO_PATH)
