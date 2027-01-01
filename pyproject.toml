@@ -22,6 +22,8 @@ dependencies = [
 [dependency-groups]
 dev = [
     "langgraph-cli[inmem]>=0.5.2",
+    "mypy>=2.5.0",
+    "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "ruff>=0.17.7",
 ]
@@ -32,3 +34,19 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/git_repo_agent"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+extend-select = ["ANN", "I", "B", "UP"]   # type hints required, import order, common bugs, modern syntax
+
+[tool.mypy]
+strict = true                  # every function typed, no implicit Any, etc.
+plugins = ["pydantic.mypy"]
+files = ["src"]
+
+[[tool.mypy.overrides]]        # third-party packages without type info: don't fail on them
+module = ["chromadb.*", "sentence_transformers.*"]
+ignore_missing_imports = true
