@@ -7,6 +7,7 @@ from langgraph.types import Checkpointer
 from git_repo_agent.config import settings
 from git_repo_agent.middleware import SpotlightingMiddleware
 from git_repo_agent.store.repo_collection import RepoCollection
+from git_repo_agent.subagents import build_explorer, make_explore_code_tool
 from git_repo_agent.tools import make_repo_fs_tools, make_search_code_tool
 
 SYSTEM_PROMPT = """\
@@ -59,14 +60,16 @@ def build_agent(
     LangGraph Studio) supplies its own.
     """
     model = ChatAnthropic(model=settings.main_model, api_key=settings.anthropic_api_key)
-    tools = [make_search_code_tool(repo_collection), *make_repo_fs_tools(repo_root)]
+    repo_tools = [make_search_code_tool(repo_collection), *make_repo_fs_tools(repo_root)]
+    subagent_tools = [make_explore_code_tool(build_explorer(model, repo_tools))]
+    tools = [*repo_tools, *subagent_tools]
     return create_agent(
         model,
         tools,
         system_prompt=SYSTEM_PROMPT,
         middleware=[
             SpotlightingMiddleware(
-                tools={"search_code", "list_dir", "read_file", "glob", "grep"},
+                tools={"search_code", "list_dir", "read_file", "glob", "grep", "explore_code"},
             ),
         ],
         checkpointer=checkpointer,

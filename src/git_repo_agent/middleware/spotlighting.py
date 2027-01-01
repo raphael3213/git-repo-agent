@@ -52,7 +52,9 @@ class SpotlightingMiddleware(AgentMiddleware):
 
     def __init__(self, tools: frozenset[str] | set[str]):
         super().__init__()
-        self.tools = frozenset(tools)
+        # Not `self.tools`: AgentMiddleware uses that name for tools a middleware
+        # adds to the agent, so create_agent would try to register these strings.
+        self._tool_names = frozenset(tools)
 
     def wrap_tool_call(
         self,
@@ -70,7 +72,7 @@ class SpotlightingMiddleware(AgentMiddleware):
 
     def _mark(self, request: ToolCallRequest, result: ToolMessage | Command) -> ToolMessage | Command:
         call = request.tool_call
-        if call["name"] not in self.tools:
+        if call["name"] not in self._tool_names:
             return result
         # Commands (state updates) and non-text content pass through untouched.
         if not isinstance(result, ToolMessage) or not isinstance(result.content, str):
