@@ -13,8 +13,8 @@ and double-checks the fully resolved result is still inside the repo.
 
 import os
 import re
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Callable, Iterator
 
 from langchain_core.tools import ToolException
 

@@ -1,7 +1,9 @@
 from pathlib import Path
+from typing import Any
 
 from langchain.agents import create_agent
 from langchain_anthropic import ChatAnthropic
+from langgraph.graph.state import CompiledStateGraph
 from langgraph.types import Checkpointer
 
 from git_repo_agent.config import settings
@@ -49,7 +51,7 @@ def build_agent(
     repo_collection: RepoCollection,
     repo_root: str | Path,
     checkpointer: Checkpointer = None,
-):
+) -> CompiledStateGraph[Any, Any, Any, Any]:
     """Build the Q&A agent for one repo.
 
     `repo_collection` is the repo's vector index (for search_code); `repo_root`

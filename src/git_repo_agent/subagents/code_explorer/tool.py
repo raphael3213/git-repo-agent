@@ -1,5 +1,7 @@
 """explore_code tool: exposes the code-explorer sub-agent to the main agent."""
 
+from typing import Any
+
 from langchain_core.tools import BaseTool, tool
 from langgraph.graph.state import CompiledStateGraph
 from pydantic import BaseModel, Field
@@ -16,7 +18,7 @@ class ExploreCodeArgs(BaseModel):
     )
 
 
-def make_explore_code_tool(explorer: CompiledStateGraph) -> BaseTool:
+def make_explore_code_tool(explorer: CompiledStateGraph[Any, Any, Any, Any]) -> BaseTool:
     """`explorer` is a compiled agent (see `agent.py` in this package)."""
 
     @tool(args_schema=ExploreCodeArgs)

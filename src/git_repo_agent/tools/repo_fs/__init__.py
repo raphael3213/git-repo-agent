@@ -27,9 +27,9 @@ def make_repo_fs_tools(repo_root: str | Path) -> list[BaseTool]:
 
 
 __all__ = [
-    "make_repo_fs_tools",
-    "make_list_dir_tool",
-    "make_read_file_tool",
     "make_glob_tool",
     "make_grep_tool",
+    "make_list_dir_tool",
+    "make_read_file_tool",
+    "make_repo_fs_tools",
 ]

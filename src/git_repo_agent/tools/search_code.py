@@ -10,7 +10,7 @@ from git_repo_agent.store.repo_collection import RepoCollection
 class SearchCodeArgs(BaseModel):
     query: str = Field(
         description=(
-            'Natural-language description of the code to find, e.g. '
+            "Natural-language description of the code to find, e.g. "
             '"where is authentication handled" or "function that parses config". '
             "Prefer a descriptive phrase over a single keyword."
         )
@@ -52,5 +52,7 @@ def make_search_code_tool(repo_collection: RepoCollection) -> BaseTool:
 # --- helpers ---
 def _format_hit(doc: Document) -> str:
     meta = doc.metadata
-    location = f"{meta.get('source', '?')}:{meta.get('start_line', '?')}-{meta.get('end_line', '?')}"
+    location = (
+        f"{meta.get('source', '?')}:{meta.get('start_line', '?')}-{meta.get('end_line', '?')}"
+    )
     return f"{location}\n{doc.page_content}"

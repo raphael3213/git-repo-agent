@@ -16,6 +16,7 @@ This is presentation and policy, not a security boundary: the real limits
 
 import re
 from collections.abc import Awaitable, Callable
+from typing import Any
 
 from langchain.agents.middleware import AgentMiddleware, ToolCallRequest
 from langchain_core.messages import ToolMessage
@@ -36,9 +37,7 @@ def neutralize(text: str) -> str:
 
 def wrap(tool_name: str, content: str) -> str:
     return (
-        f'<tool_output tool="{tool_name}" trust="untrusted">\n'
-        f"{neutralize(content)}\n"
-        f"</tool_output>"
+        f'<tool_output tool="{tool_name}" trust="untrusted">\n{neutralize(content)}\n</tool_output>'
     )
 
 
@@ -50,7 +49,7 @@ class SpotlightingMiddleware(AgentMiddleware):
     so add every tool that returns untrusted content to the list.
     """
 
-    def __init__(self, tools: frozenset[str] | set[str]):
+    def __init__(self, tools: frozenset[str] | set[str]) -> None:
         super().__init__()
         # Not `self.tools`: AgentMiddleware uses that name for tools a middleware
         # adds to the agent, so create_agent would try to register these strings.
@@ -59,18 +58,20 @@ class SpotlightingMiddleware(AgentMiddleware):
     def wrap_tool_call(
         self,
         request: ToolCallRequest,
-        handler: Callable[[ToolCallRequest], ToolMessage | Command],
-    ) -> ToolMessage | Command:
+        handler: Callable[[ToolCallRequest], ToolMessage | Command[Any]],
+    ) -> ToolMessage | Command[Any]:
         return self._mark(request, handler(request))
 
     async def awrap_tool_call(
         self,
         request: ToolCallRequest,
-        handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command]],
-    ) -> ToolMessage | Command:
+        handler: Callable[[ToolCallRequest], Awaitable[ToolMessage | Command[Any]]],
+    ) -> ToolMessage | Command[Any]:
         return self._mark(request, await handler(request))
 
-    def _mark(self, request: ToolCallRequest, result: ToolMessage | Command) -> ToolMessage | Command:
+    def _mark(
+        self, request: ToolCallRequest, result: ToolMessage | Command[Any]
+    ) -> ToolMessage | Command[Any]:
         call = request.tool_call
         if call["name"] not in self._tool_names:
             return result

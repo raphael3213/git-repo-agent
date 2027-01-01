@@ -5,9 +5,12 @@ explorer reads (big grep results, whole files) stays in the explorer's own
 conversation; only its final summary goes back to the main agent.
 """
 
+from typing import Any
+
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
 from langchain_core.tools import BaseTool
+from langgraph.graph.state import CompiledStateGraph
 
 from git_repo_agent.middleware import SpotlightingMiddleware
 
@@ -34,7 +37,9 @@ the end of your report, with where it was.
 """
 
 
-def build_explorer(model: BaseChatModel, tools: list[BaseTool]):
+def build_explorer(
+    model: BaseChatModel, tools: list[BaseTool]
+) -> CompiledStateGraph[Any, Any, Any, Any]:
     """Build the explorer sub-agent with the given (read-only) tools.
 
     No checkpointer: each exploration is a fresh, throwaway conversation.

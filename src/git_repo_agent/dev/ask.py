@@ -12,9 +12,11 @@ exercise the agent end-to-end from the terminal.
 
 import sys
 import uuid
+from typing import Any
 
 from langchain_core.messages import AIMessage, AIMessageChunk, ToolMessage
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph.state import CompiledStateGraph
 
 from git_repo_agent.agent import build_agent
 from git_repo_agent.services.indexer import index_repo
@@ -49,7 +51,7 @@ def main(repo_path: str, question: str | None = None) -> None:
 
 
 # --- helpers ---
-def _ask(agent, question: str, thread_id: str) -> None:
+def _ask(agent: CompiledStateGraph[Any, Any, Any, Any], question: str, thread_id: str) -> None:
     # Two stream modes at once:
     #   "messages" -> token-by-token chunks (for the answer text)
     #   "updates"  -> each graph step's finished output (for whole tool calls/results)
@@ -61,7 +63,7 @@ def _ask(agent, question: str, thread_id: str) -> None:
     for mode, payload in stream:
         if mode == "messages":
             _print_token(payload[0])
-        else:
+        elif isinstance(payload, dict):  # "updates" payloads are dicts
             _print_step(payload)
     print()
 
@@ -70,12 +72,12 @@ def _new_thread_id() -> str:
     return uuid.uuid4().hex
 
 
-def _print_token(chunk) -> None:
+def _print_token(chunk: object) -> None:
     if isinstance(chunk, AIMessageChunk) and chunk.text:
         print(chunk.text, end="", flush=True)
 
 
-def _print_step(update: dict) -> None:
+def _print_step(update: dict[str, Any]) -> None:
     for step in update.values():
         for msg in (step or {}).get("messages", []):
             if isinstance(msg, AIMessage):

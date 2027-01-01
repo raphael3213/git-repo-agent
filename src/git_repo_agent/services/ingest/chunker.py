@@ -6,12 +6,17 @@ CHUNK_OVERLAP = 120
 
 EXT_TO_LANG = {
     ".py": Language.PYTHON,
-    ".js": Language.JS, ".jsx": Language.JS, ".mjs": Language.JS, ".cjs": Language.JS,
-    ".ts": Language.TS, ".tsx": Language.TS,
+    ".js": Language.JS,
+    ".jsx": Language.JS,
+    ".mjs": Language.JS,
+    ".cjs": Language.JS,
+    ".ts": Language.TS,
+    ".tsx": Language.TS,
     ".go": Language.GO,
     ".java": Language.JAVA,
     ".rs": Language.RUST,
-    ".md": Language.MARKDOWN, ".mdx": Language.MARKDOWN,
+    ".md": Language.MARKDOWN,
+    ".mdx": Language.MARKDOWN,
     ".html": Language.HTML,
 }
 
@@ -27,12 +32,14 @@ def split_documents(docs: list[Document]) -> list[Document]:
         for i, chunk in enumerate(_get_splitter(lang).split_documents([doc])):
             start = chunk.metadata["start_index"]
             end = start + len(chunk.page_content)
-            chunk.metadata.update({
-                "language": lang.value if lang else "text",
-                "chunk_index": i,
-                "start_line": text.count("\n", 0, start) + 1,
-                "end_line": text.count("\n", 0, end) + 1,
-            })
+            chunk.metadata.update(
+                {
+                    "language": lang.value if lang else "text",
+                    "chunk_index": i,
+                    "start_line": text.count("\n", 0, start) + 1,
+                    "end_line": text.count("\n", 0, end) + 1,
+                }
+            )
             # Header gives the embedding context about where this code lives
             chunk.page_content = f"File: {doc.metadata['source']}\n\n{chunk.page_content}"
             chunks.append(chunk)
@@ -43,11 +50,15 @@ def split_documents(docs: list[Document]) -> list[Document]:
 def _get_splitter(lang: Language | None) -> RecursiveCharacterTextSplitter:
     # Build each splitter once and reuse it
     if lang not in _splitter_cache:
-        kwargs = dict(chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP, add_start_index=True)
-        _splitter_cache[lang] = (
-            RecursiveCharacterTextSplitter.from_language(lang, **kwargs)
-            if lang else RecursiveCharacterTextSplitter(**kwargs)
-        )
+        if lang:
+            splitter = RecursiveCharacterTextSplitter.from_language(
+                lang, chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP, add_start_index=True
+            )
+        else:
+            splitter = RecursiveCharacterTextSplitter(
+                chunk_size=CHUNK_SIZE, chunk_overlap=CHUNK_OVERLAP, add_start_index=True
+            )
+        _splitter_cache[lang] = splitter
     return _splitter_cache[lang]
 
 

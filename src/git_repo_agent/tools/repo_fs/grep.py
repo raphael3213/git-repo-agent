@@ -27,14 +27,20 @@ class GrepArgs(BaseModel):
     pattern: str = Field(
         description="Python regular expression to search for, e.g. 'def build_agent' or 'class \\w+Error'."
     )
-    path: str = Field(default=".", description="Repo-relative file or directory to search. Default: whole repo.")
-    glob: str | None = Field(default=None, description="Only search files matching this glob, e.g. '*.py'.")
+    path: str = Field(
+        default=".", description="Repo-relative file or directory to search. Default: whole repo."
+    )
+    glob: str | None = Field(
+        default=None, description="Only search files matching this glob, e.g. '*.py'."
+    )
     ignore_case: bool = Field(default=False, description="Case-insensitive match.")
 
 
 def make_grep_tool(root: Path) -> BaseTool:
     @tool(args_schema=GrepArgs)
-    def grep(pattern: str, path: str = ".", glob: str | None = None, ignore_case: bool = False) -> str:
+    def grep(
+        pattern: str, path: str = ".", glob: str | None = None, ignore_case: bool = False
+    ) -> str:
         """Search file contents in the repository for an exact text or regex match.
 
         Returns `path:line: text` for each matching line. Use this for exact names

@@ -1,12 +1,31 @@
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
+
 from langchain_core.documents import Document
 
 SKIP_DIRS = {
-    ".git", "node_modules", "venv", ".venv", "env", "__pycache__",
-    "dist", "build", ".next", ".idea", ".vscode", "target", "coverage",
+    ".git",
+    "node_modules",
+    "venv",
+    ".venv",
+    "env",
+    "__pycache__",
+    "dist",
+    "build",
+    ".next",
+    ".idea",
+    ".vscode",
+    "target",
+    "coverage",
 }
-SKIP_FILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "uv.lock", "Cargo.lock"}
+SKIP_FILES = {
+    "package-lock.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+    "poetry.lock",
+    "uv.lock",
+    "Cargo.lock",
+}
 SKIP_SUFFIXES = {".min.js", ".map", ".lock"}
 MAX_BYTES = 1_000_000  # 1 MB cap per file
 
@@ -41,4 +60,6 @@ def lazy_load_directory(root: str | Path) -> Iterator[Document]:
 # --- helpers ---
 def _is_binary(path: Path) -> bool:
     with path.open("rb") as f:
-        return b"\0" in f.read(8192)  # a null byte is a reliable binary signal to see if the file is a png, jpeg etc (We only care about text files for now)
+        return (
+            b"\0" in f.read(8192)
+        )  # a null byte is a reliable binary signal to see if the file is a png, jpeg etc (We only care about text files for now)

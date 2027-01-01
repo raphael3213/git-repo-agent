@@ -42,7 +42,9 @@ def make_read_file_tool(root: Path) -> BaseTool:
         if total == 0:
             return f"{to_rel(root, target)}: (empty file)"
         if start_line > total:
-            raise RepoPathError(f"start_line {start_line} is past the end of {path!r} ({total} lines).")
+            raise RepoPathError(
+                f"start_line {start_line} is past the end of {path!r} ({total} lines)."
+            )
 
         last = min(end_line or total, start_line + MAX_READ_LINES - 1, total)
         if last < start_line:
